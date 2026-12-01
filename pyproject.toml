@@ -2,7 +2,7 @@
 name = "ass_lint"
 version = "0.1"
 description = "Check ASS files for common mistakes."
-authors = ["Marcin Kurczewski <dash@wind.garden>"]
+authors = ["Laura Kurczewska <dash@bad.pink>"]
 license = "GPLv3"
 readme = "README.md"
 repository = "https://github.com/bubblesub/ass_lint"
