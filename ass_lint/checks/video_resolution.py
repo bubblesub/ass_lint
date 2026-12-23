@@ -1,4 +1,6 @@
-from ass_lint.common import BaseCheck, Violation
+from collections.abc import AsyncIterator
+
+from ass_lint.common import BaseCheck, BaseResult, Violation
 from ass_lint.util import (
     get_video_aspect_ratio,
     get_video_height,
@@ -7,7 +9,7 @@ from ass_lint.util import (
 
 
 class CheckVideoResolution(BaseCheck):
-    async def run(self) -> None:
+    async def run(self) -> AsyncIterator[BaseResult]:
         width = get_video_width(self.ctx.ass_file)
         height = get_video_height(self.ctx.ass_file)
         aspect_ratio = get_video_aspect_ratio(self.ctx.ass_file)

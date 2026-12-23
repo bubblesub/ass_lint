@@ -1,5 +1,5 @@
-from collections.abc import Iterable
-from typing import Optional
+from collections.abc import AsyncIterator
+from pathlib import Path
 
 import numpy as np
 from ass_parser import AssEvent
@@ -24,10 +24,12 @@ class CheckTimes(BaseEventCheck):
     HEIGHT = 3
     MAX_DISTANCE = 2
     MIN_RGB_DELTA = 25
-    FRAME_CACHE: dict[tuple[str, int], float] = {}
-    SNAP_CACHE: dict[tuple[str, int], bool] = {}
+    FRAME_CACHE: dict[tuple[Path, int], np.ndarray | None] = {}
+    SNAP_CACHE: dict[tuple[Path, int], int | None] = {}
 
-    async def run_for_event(self, event: AssEvent) -> Iterable[BaseResult]:
+    async def run_for_event(
+        self, event: AssEvent
+    ) -> AsyncIterator[BaseResult]:
         if not self.ctx.video:
             return
 
@@ -37,20 +39,24 @@ class CheckTimes(BaseEventCheck):
         delta = await self.get_best_pivot(event.start)
         if delta:
             yield Violation(
-                f"start does not snap to scene boundary ({format_delta(delta)}f)",
+                "start does not snap to scene boundary "
+                f"({format_delta(delta)}f)",
                 [event],
             )
         delta = await self.get_best_pivot(event.end)
         if delta:
             yield Violation(
-                f"end does not snap to scene boundary ({format_delta(delta)}f)",
+                "end does not snap to scene boundary "
+                f"({format_delta(delta)}f)",
                 [event],
             )
 
-    async def get_video_frame_avg(self, frame_idx: int) -> Optional[float]:
-        cache_key = (self.ctx.video.path.absolute(), frame_idx)
+    async def get_video_frame_avg(self, frame_idx: int) -> np.ndarray | None:
+        video = self.ctx.video
+        assert video
+        cache_key = (video.path.absolute(), frame_idx)
         if cache_key not in self.FRAME_CACHE:
-            ret = await self.ctx.video.async_get_frame(
+            ret = await video.async_get_frame(
                 frame_idx, self.WIDTH, self.HEIGHT
             )
             self.FRAME_CACHE[cache_key] = (
@@ -58,10 +64,12 @@ class CheckTimes(BaseEventCheck):
             )
         return self.FRAME_CACHE[cache_key]
 
-    async def get_best_pivot(self, pts: int) -> Optional[int]:
-        cache_key = (self.ctx.video.path, pts)
+    async def get_best_pivot(self, pts: int) -> int | None:
+        video = self.ctx.video
+        assert video
+        cache_key = (video.path, pts)
         if cache_key not in self.SNAP_CACHE:
-            frame_idx = self.ctx.video.frame_idx_from_pts(pts)
+            frame_idx = int(video.frame_idx_from_pts(pts))
 
             frame_data = {}
             for delta in range(-self.MAX_DISTANCE, self.MAX_DISTANCE + 1):

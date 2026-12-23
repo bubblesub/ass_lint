@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import AsyncIterator
 
 import regex
 from ass_parser import AssEvent
@@ -9,7 +9,9 @@ from ass_lint.util import WORDS_WITH_PERIOD, is_event_dialog
 
 
 class CheckLineContinuation(BaseEventCheck):
-    async def run_for_event(self, event: AssEvent) -> Iterable[BaseResult]:
+    async def run_for_event(
+        self, event: AssEvent
+    ) -> AsyncIterator[BaseResult]:
         text = ass_to_plaintext(event.text)
 
         prev_event = self.get_prev_non_empty_event(event)
@@ -17,7 +19,7 @@ class CheckLineContinuation(BaseEventCheck):
         next_text = ass_to_plaintext(next_event.text) if next_event else ""
         prev_text = ass_to_plaintext(prev_event.text) if prev_event else ""
 
-        if text.endswith("…") and next_text.startswith("…"):
+        if next_event and text.endswith("…") and next_text.startswith("…"):
             yield Violation("old-style line continuation", [event, next_event])
 
         if (

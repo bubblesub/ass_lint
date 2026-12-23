@@ -20,7 +20,7 @@ from ass_lint.checks.video_resolution import CheckVideoResolution
 from ass_lint.common import BaseCheck
 
 
-def get_checks(full: bool) -> Iterable[BaseCheck]:
+def get_checks(full: bool) -> Iterable[type[BaseCheck]]:
     if full:
         yield CheckGrammar
 

@@ -1,7 +1,6 @@
-from collections.abc import Iterable
+from collections.abc import AsyncIterator
 
 from ass_parser import AssEvent
-from ass_renderer import AssRenderer
 
 from ass_lint.common import BaseEventCheck, BaseResult, CheckContext, Violation
 from ass_lint.util import (
@@ -26,7 +25,9 @@ class CheckLongLines(BaseEventCheck):
         if aspect_ratio:
             self.width_multipliers = WIDTH_MULTIPLIERS[aspect_ratio]
 
-    async def run_for_event(self, event: AssEvent) -> Iterable[BaseResult]:
+    async def run_for_event(
+        self, event: AssEvent
+    ) -> AsyncIterator[BaseResult]:
         if not self.width_multipliers:
             # AR information unavailable, covered by a separate check
             return
@@ -57,7 +58,7 @@ class CheckLongLines(BaseEventCheck):
             )
             if width > optimal_width:
                 yield Violation(
-                    f"too long line "
-                    f"({width - optimal_width:.02f} beyond {optimal_width:.02f})",
+                    f"too long line ({width - optimal_width:.02f} "
+                    f"beyond {optimal_width:.02f})",
                     [event],
                 )

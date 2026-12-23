@@ -142,7 +142,9 @@ async def test_check_quotes(
     check_quotes.construct_event_map()
     results = [result async for result in check_quotes.run_for_event(event)]
     assert len(results) == len(expected_violations)
-    for expected_violation, result in zip(expected_violations, results):
+    for expected_violation, result in zip(
+        expected_violations, results, strict=True
+    ):
         violation_text_re, log_level = expected_violation
         assert re.match(violation_text_re, result.text)
         assert result.log_level == log_level

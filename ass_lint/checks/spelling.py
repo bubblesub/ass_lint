@@ -1,12 +1,11 @@
-import logging
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import AsyncIterator, Iterable
 from functools import cache
 
 import ass_tag_parser
 import regex
 
-from ass_lint.common import BaseCheck, Violation
+from ass_lint.common import BaseCheck, BaseResult, Violation
 from ass_lint.util import is_event_karaoke, suppress_stderr
 
 try:
@@ -37,7 +36,7 @@ class WordList:
         else:
             self.case_sensitive.append(word)
 
-    def __contains__(self, word: str) -> None:
+    def __contains__(self, word: str) -> bool:
         return (
             word in self.case_sensitive
             or word.lower() in self.case_insensitive
@@ -53,7 +52,7 @@ class SpellChecker:
         self.blacklist = blacklist
 
         if not enchant:
-            raise SpellCheckError("Enchant not installed")
+            raise SpellCheckerError("Enchant not installed")
 
         try:
             self._dict = enchant.Dict(language)
@@ -80,7 +79,7 @@ def iter_words_ass_line(text: str) -> Iterable[tuple[int, int, str]]:
         return
 
     for item in ass_line:
-        if not isinstance(item, ass_tag_parser.AssText):
+        if not isinstance(item, ass_tag_parser.AssText) or item.meta is None:
             continue
 
         # expand whitespace characters
@@ -118,7 +117,7 @@ def spell_check_ass_line(
 
 
 class CheckSpelling(BaseCheck):
-    async def run(self) -> None:
+    async def run(self) -> AsyncIterator[BaseResult]:
         whitelist = WordList()
         blacklist = WordList()
         lang = self.ctx.language
@@ -154,7 +153,6 @@ class CheckSpelling(BaseCheck):
             ):
                 misspelling_map[word].add(event.number)
 
-        result = []
         if misspelling_map:
             for word, line_numbers in sorted(
                 misspelling_map.items(),

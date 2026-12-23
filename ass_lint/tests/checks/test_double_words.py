@@ -1,4 +1,3 @@
-from typing import Optional
 from unittest.mock import Mock
 
 import pytest
@@ -25,7 +24,7 @@ def fixture_check_double_words(context: Mock) -> CheckDoubleWords:
 )
 async def test_check_double_words(
     text: str,
-    violation_text: Optional[str],
+    violation_text: str | None,
     check_double_words: CheckDoubleWords,
 ):
     event = AssEvent(text=text)

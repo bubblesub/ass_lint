@@ -1,4 +1,3 @@
-from typing import Optional
 from unittest.mock import Mock
 
 import pytest
@@ -122,7 +121,7 @@ def fixture_check_punctuation(context: Mock) -> CheckPunctuation:
 )
 async def test_check_punctuation(
     text: str,
-    violation_text: Optional[str],
+    violation_text: str | None,
     check_punctuation: CheckPunctuation,
 ) -> None:
     event = AssEvent(text=text)

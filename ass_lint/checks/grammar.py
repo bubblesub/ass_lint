@@ -1,10 +1,9 @@
 import asyncio
-from collections.abc import Iterable
+from collections.abc import AsyncIterator
 from functools import cache
-from typing import Any, Optional
+from typing import Any
 
 from ass_parser import AssEvent
-from ass_renderer import AssRenderer
 from ass_tag_parser import ass_to_plaintext
 
 from ass_lint.common import BaseEventCheck, BaseResult, CheckContext, Violation
@@ -19,7 +18,7 @@ except ImportError:
 
 
 @cache
-def parse(text) -> Optional[dict[str, Any]]:
+def parse(text) -> dict[str, Any] | None:
     if not parser:
         return None
     return parser.parse(text)
@@ -33,7 +32,9 @@ class CheckGrammar(BaseEventCheck):
                 "grammar checker is not available, install gingerit package"
             )
 
-    async def run_for_event(self, event: AssEvent) -> Iterable[BaseResult]:
+    async def run_for_event(
+        self, event: AssEvent
+    ) -> AsyncIterator[BaseResult]:
         text = ass_to_plaintext(event.text).replace("\n", " ")
         if not text or event.is_comment or is_event_karaoke(event):
             return
@@ -44,4 +45,4 @@ class CheckGrammar(BaseEventCheck):
             None, parse, text
         )
         if result and result["result"].lower() != text.lower():
-            yield Violation(f'suggested change: {result["result"]}', [event])
+            yield Violation(f"suggested change: {result['result']}", [event])

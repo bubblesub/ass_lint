@@ -1,4 +1,3 @@
-from typing import Optional
 from unittest.mock import Mock
 
 import pytest
@@ -50,7 +49,7 @@ def fixutre_check_line_continuation(context: Mock) -> CheckLineContinuation:
 )
 async def test_check_line_continuation(
     texts: list[str],
-    violation_text: Optional[str],
+    violation_text: str | None,
     check_line_continuation: CheckLineContinuation,
 ) -> None:
     for text in texts:

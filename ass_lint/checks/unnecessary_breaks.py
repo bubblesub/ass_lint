@@ -1,9 +1,8 @@
 import re
-from collections.abc import Iterable
+from collections.abc import AsyncIterator
 from copy import copy
 
 from ass_parser import AssEvent
-from ass_renderer import AssRenderer
 
 from ass_lint.common import (
     BaseEventCheck,
@@ -24,7 +23,7 @@ from ass_lint.util import (
 class CheckUnnecessaryBreaks(BaseEventCheck):
     def __init__(self, context: CheckContext) -> None:
         super().__init__(context)
-        self.optimal_width: Optional[float] = None
+        self.optimal_width: float | None = None
         aspect_ratio = get_video_aspect_ratio(context.ass_file)
         if aspect_ratio:
             self.optimal_width = (
@@ -32,7 +31,9 @@ class CheckUnnecessaryBreaks(BaseEventCheck):
                 * WIDTH_MULTIPLIERS[aspect_ratio][1]
             )
 
-    async def run_for_event(self, event: AssEvent) -> Iterable[BaseResult]:
+    async def run_for_event(
+        self, event: AssEvent
+    ) -> AsyncIterator[BaseResult]:
         if self.optimal_width is None:
             # AR information unavailable, covered by a separate check
             return

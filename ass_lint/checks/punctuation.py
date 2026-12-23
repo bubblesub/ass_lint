@@ -1,5 +1,5 @@
 import re
-from collections.abc import Iterable
+from collections.abc import AsyncIterator
 
 from ass_parser import AssEvent
 from ass_tag_parser import ass_to_plaintext
@@ -15,7 +15,9 @@ from ass_lint.util import (
 
 
 class CheckPunctuation(BaseEventCheck):
-    async def run_for_event(self, event: AssEvent) -> Iterable[BaseResult]:
+    async def run_for_event(
+        self, event: AssEvent
+    ) -> AsyncIterator[BaseResult]:
         text = ass_to_plaintext(event.text)
 
         if text.startswith("\n") or text.endswith("\n"):

@@ -1,5 +1,4 @@
 import re
-from typing import Optional
 from unittest.mock import Mock
 
 import pytest
@@ -32,7 +31,7 @@ def fixture_check_ass_tags(context: Mock) -> CheckAssTags:
     ],
 )
 async def test_check_ass_tags(
-    text: str, violation_text_re: Optional[str], check_ass_tags: CheckAssTags
+    text: str, violation_text_re: str | None, check_ass_tags: CheckAssTags
 ):
     event = AssEvent(text=text)
     check_ass_tags.ctx.ass_file.events.append(event)

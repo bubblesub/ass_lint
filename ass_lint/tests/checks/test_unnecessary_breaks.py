@@ -1,4 +1,3 @@
-from typing import Optional
 from unittest.mock import Mock, patch
 
 import pytest
@@ -25,7 +24,7 @@ def fixture_check_unnecessary_breaks(context: Mock) -> CheckUnnecessaryBreaks:
 )
 async def test_check_unnecessary_breaks(
     text: str,
-    violation_text: Optional[str],
+    violation_text: str | None,
     check_unnecessary_breaks: CheckUnnecessaryBreaks,
 ):
     event = AssEvent(text=text)

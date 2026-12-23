@@ -1,7 +1,6 @@
 import argparse
 import asyncio
 import logging
-from collections.abc import Iterable
 from pathlib import Path
 
 import colorama
@@ -9,7 +8,7 @@ from ass_parser import read_ass
 from ass_renderer import AssRenderer
 
 from ass_lint.checks import get_checks
-from ass_lint.common import BaseCheck, BaseResult, CheckContext, LogLevel
+from ass_lint.common import BaseResult, CheckContext, LogLevel
 from ass_lint.util import benchmark, get_video_height, get_video_width
 from ass_lint.video import VideoError, VideoSource
 
@@ -66,7 +65,7 @@ def print_result(result: BaseResult) -> None:
         LogLevel.info: colorama.Fore.RESET,
         LogLevel.debug: colorama.Fore.BLUE,
     }[result.log_level]
-    print(color + repr(result) + colorama.Fore.RESET)
+    print(f"{color}{result!r}{colorama.Fore.RESET}")
 
 
 async def main() -> None:

@@ -1,10 +1,11 @@
 from collections import defaultdict
+from collections.abc import AsyncIterator
 
-from ass_lint.common import BaseCheck, Information
+from ass_lint.common import BaseCheck, BaseResult, Information
 
 
 class CheckStyleStats(BaseCheck):
-    async def run(self) -> None:
+    async def run(self) -> AsyncIterator[BaseResult]:
         results = ["Styles summary:"]
         styles = defaultdict(int)
 

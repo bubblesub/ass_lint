@@ -1,4 +1,5 @@
 import asyncio
+from typing import Any, cast
 from unittest.mock import Mock, patch
 
 import pytest
@@ -37,7 +38,7 @@ async def test_check_times(
     check_times: CheckTimes,
 ) -> None:
     event = AssEvent(start=2, end=2)
-    check_times.ctx.video.frame_idx_from_pts = lambda pts: pts
+    cast(Any, check_times.ctx.video).frame_idx_from_pts = lambda pts: pts
 
     class MockGetVideoFrameAvg:
         def __call__(self, frame_idx):
