@@ -1,53 +1,62 @@
-[tool.poetry]
+[project]
 name = "ass_lint"
 version = "0.1"
 description = "Check ASS files for common mistakes."
-authors = ["Laura Kurczewska <dash@bad.pink>"]
-license = "GPLv3"
+authors = [{ name = "Laura Kurczewska", email = "dash@bad.pink" }]
+license = "GPL-3.0-or-later"
 readme = "README.md"
-repository = "https://github.com/bubblesub/ass_lint"
+requires-python = ">=3.10"
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
     "Natural Language :: English",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3",
     "Topic :: Text Processing",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
-packages = [
-    { include = "ass_lint" },
+dependencies = [
+    "ass-parser>=1.0",
+    "fonttools>=4.28.4",
+    "ass-renderer>=0.3",
+    "ass-tag-parser>=2.4",
+    "regex>=2021.11.10",
+    "colorama>=0.4.4",
 ]
 
-[tool.poetry.dependencies]
-python = ">=3.9,<3.11"
-ass-parser = "^1.0"
-fonttools = "^4.28.4"
-ass-renderer = "0.3"
-ass-tag-parser = "^2.4"
-regex = "^2021.11.10"
-pyenchant = {version = "^3.2.2", optional = true}
-ffms2 = {version = "^0.4.5", optional = true}
-colorama = "^0.4.4"
+[project.optional-dependencies]
+pyenchant = ["pyenchant>=3.2.2"]
+ffms2 = ["ffms2>=0.4.5"]
 
-[tool.poetry.dev-dependencies]
-pytest = "^6.2.5"
-black = "^21.12b0"
-pre-commit = "^2.16.0"
-isort = "^5.10.1"
-pytest-asyncio = "^0.16.0"
+[project.urls]
+Repository = "https://github.com/bubblesub/ass_lint"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    # the optional dependencies, so that the type checker can see them
+    "pyenchant>=3.2.2",
+    "ffms2>=0.4.5",
+    "ruff>=0.8",
+]
 
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
 
-[tool.black]
+[tool.hatch.build.targets.sdist]
+include = ["ass_lint", "README.md"]
+
+[tool.ruff]
 line-length = 79
-py36 = true
 
-[tool.isort]
-known_third_party = ["ass_renderer", "ass_parser", "fontTools"]
-known_first_party = ["ass_lint"]
-multi_line_output = 3
-include_trailing_comma = true
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ty.analysis]
+# an optional grammar checker that is not published on PyPI under this name
+allowed-unresolved-imports = ["gingerit.**"]

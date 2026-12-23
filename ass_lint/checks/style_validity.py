@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import AsyncIterator
 
 from ass_parser import AssEvent
 
@@ -6,7 +6,9 @@ from ass_lint.common import BaseEventCheck, BaseResult, Violation
 
 
 class CheckStyleValidity(BaseEventCheck):
-    async def run_for_event(self, event: AssEvent) -> Iterable[BaseResult]:
+    async def run_for_event(
+        self, event: AssEvent
+    ) -> AsyncIterator[BaseResult]:
         if (
             event.style_name.startswith("[")
             and event.style_name.endswith("]")

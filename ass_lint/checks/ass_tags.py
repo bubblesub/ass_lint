@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import AsyncIterator
 from typing import Any
 
 from ass_parser import AssEvent
@@ -22,7 +22,9 @@ def get(source: list[Any], idx: int) -> Any:
 
 
 class CheckAssTags(BaseEventCheck):
-    async def run_for_event(self, event: AssEvent) -> Iterable[BaseResult]:
+    async def run_for_event(
+        self, event: AssEvent
+    ) -> AsyncIterator[BaseResult]:
         try:
             ass_line = parse_ass(event.text)
         except ParseError as ex:

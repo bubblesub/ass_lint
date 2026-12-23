@@ -1,10 +1,10 @@
 import enum
 import logging
 import os
+from collections.abc import Generator
 from contextlib import contextmanager
 from copy import copy
 from datetime import datetime
-from typing import Optional
 
 from ass_parser import AssEvent, AssFile
 from ass_renderer import AssRenderer
@@ -40,19 +40,20 @@ WORDS_WITH_PERIOD = {"vs.", "Mrs.", "Mr.", "Jr.", "U.F.O.", "a.k.a."}
 def measure_frame_size(
     renderer: AssRenderer, video_resolution: tuple[int, int], event: AssEvent
 ) -> tuple[int, int]:
-    if not any(
-        style.name == event.style_name for style in renderer.ass_file.styles
-    ):
+    source_file = renderer.ass_file
+    source_resolution = renderer.video_resolution
+    assert source_file and source_resolution
+    if not any(style.name == event.style_name for style in source_file.styles):
         return (0, 0)
 
     fake_file = AssFile()
-    fake_file.styles[:] = [copy(style) for style in renderer.ass_file.styles]
+    fake_file.styles[:] = [copy(style) for style in source_file.styles]
     fake_file.events[:] = [copy(event)]
-    fake_file.script_info.update(renderer.ass_file.script_info)
+    fake_file.script_info.update(source_file.script_info)
 
     renderer.set_source(
         ass_file=fake_file,
-        video_resolution=renderer.video_resolution,
+        video_resolution=source_resolution,
     )
 
     layers = [
@@ -146,7 +147,7 @@ def is_event_dialog(event: AssEvent) -> bool:
     )
 
 
-def get_video_aspect_ratio(ass_file: AssFile) -> Optional[AspectRatio]:
+def get_video_aspect_ratio(ass_file: AssFile) -> AspectRatio | None:
     width = get_video_width(ass_file)
     height = get_video_height(ass_file)
     if not width or not height:
@@ -170,7 +171,7 @@ def get_video_aspect_ratio(ass_file: AssFile) -> Optional[AspectRatio]:
 
 
 @contextmanager
-def benchmark(message: str) -> None:
+def benchmark(message: str) -> Generator[None]:
     start = datetime.now()
     yield
     end = datetime.now()

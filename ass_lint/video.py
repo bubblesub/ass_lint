@@ -2,13 +2,13 @@ import asyncio
 import logging
 from pathlib import Path
 from threading import Lock
-from typing import Union
+from typing import Any
 
 import numpy as np
 
 try:
     import ffms2
-except ImportError:
+except (ImportError, OSError):  # OSError: the library is missing
     ffms2 = None
 
 _SAMPLER_LOCK = Lock()
@@ -29,7 +29,7 @@ class VideoSource:
         try:
             self._source = ffms2.VideoSource(str(path))
         except ffms2.Error as ex:
-            raise VideoError(f"error loading video ({ex})")
+            raise VideoError(f"error loading video ({ex})") from ex
         logging.debug(f"Finished loading video {path}")
 
         self.timecodes = sorted(
@@ -40,8 +40,8 @@ class VideoSource:
         self._last_output_fmt: Any = None
 
     def frame_idx_from_pts(
-        self, pts: Union[float, int, np.ndarray]
-    ) -> Union[int, np.ndarray]:
+        self, pts: float | int | np.ndarray
+    ) -> int | np.ndarray:
         """Get index of a frame that contains given PTS.
 
         :param pts: PTS to search for
@@ -62,7 +62,7 @@ class VideoSource:
         with _SAMPLER_LOCK:
             if frame_idx < 0 or frame_idx >= len(self.timecodes):
                 raise ValueError("bad frame")
-            assert self._source
+            assert ffms2 and self._source
 
             new_output_fmt = (
                 [ffms2.get_pix_fmt("rgb24")],

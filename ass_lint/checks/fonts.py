@@ -1,13 +1,14 @@
 from collections import defaultdict
+from collections.abc import AsyncIterator
 from functools import cache
 from pathlib import Path
-from typing import Optional
+from typing import Any, cast
 
 import ass_tag_parser
 import fontTools.ttLib as font_tools
 from ass_parser import AssFile
 
-from ass_lint.common import BaseCheck, Information, Violation
+from ass_lint.common import BaseCheck, BaseResult, Information, Violation
 
 TT_NAME_ID_FONT_FAMILY = 1
 TT_NAME_ID_FULL_NAME = 4
@@ -20,8 +21,9 @@ class FontInfo:
         font = font_tools.TTFont(font_path)
 
         self.names = []
-        self.is_bold = bool(font["OS/2"].fsSelection & (1 << 5))
-        self.is_italic = bool(font["OS/2"].fsSelection & 1)
+        fs_selection = cast(Any, font["OS/2"]).fsSelection
+        self.is_bold = bool(fs_selection & (1 << 5))
+        self.is_italic = bool(fs_selection & 1)
         self.glyphs = set(
             chr(y[0]) for x in font["cmap"].tables for y in x.cmap.items()
         )
@@ -72,9 +74,7 @@ def get_used_font_styles(
             elif isinstance(item, ass_tag_parser.AssTagItalic):
                 is_italic = item.enabled
             elif isinstance(item, ass_tag_parser.AssTagFontName):
-                family = (
-                    item.name if item.name else styles[event.style].font_name
-                )
+                family = item.name if item.name else style.font_name
             elif isinstance(item, ass_tag_parser.AssText):
                 for glyph in item.text:
                     results[(family, is_bold, is_italic)].add(glyph)
@@ -109,7 +109,7 @@ def get_fonts(fonts_dir: Path) -> dict[Path, FontInfo]:
 
 def locate_font(
     fonts: dict[Path, FontInfo], family: str, is_bold: bool, is_italic: bool
-) -> Optional[Path]:
+) -> tuple[int, Path, FontInfo] | None:
     candidates = []
     for font_path, font in fonts.items():
         if family.lower() in [n.lower() for n in font.names]:
@@ -122,7 +122,7 @@ def locate_font(
 
 
 class CheckFonts(BaseCheck):
-    async def run(self) -> None:
+    async def run(self) -> AsyncIterator[BaseResult]:
         results = ["Fonts summary:"]
 
         font_styles = get_used_font_styles(self.ctx.ass_file)
@@ -149,7 +149,7 @@ class CheckFonts(BaseCheck):
             if missing_glyphs:
                 yield Violation(
                     f"{get_font_description(*font_specs)}: missing glyphs ("
-                    f'{"".join(missing_glyphs)}'
+                    f"{''.join(missing_glyphs)}"
                 )
 
         yield Information("\n".join(results))

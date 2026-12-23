@@ -1,10 +1,11 @@
 from collections import defaultdict
+from collections.abc import AsyncIterator
 
-from ass_lint.common import BaseCheck, Information
+from ass_lint.common import BaseCheck, BaseResult, Information
 
 
 class CheckActorStats(BaseCheck):
-    async def run(self) -> None:
+    async def run(self) -> AsyncIterator[BaseResult]:
         result = ["Actors summary:"]
         actors = defaultdict(int)
 
